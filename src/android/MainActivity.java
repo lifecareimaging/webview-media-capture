@@ -205,6 +205,7 @@ public class MainActivity extends FragmentActivity {
         controlPanel.setOrientation(LinearLayout.VERTICAL);
         controlPanel.setLayoutParams(controlPanelParams);
         controlPanel.setGravity(Gravity.CENTER_HORIZONTAL);
+        controlPanel.setVisibility(View.INVISIBLE);
 
         LinearLayout buttonContainer = new LinearLayout(this);
         LinearLayout.LayoutParams containerParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -225,7 +226,7 @@ public class MainActivity extends FragmentActivity {
         });
 
         recordVideoButton = new FloatingActionButton(this);
-        recordVideoButton.setAlpha(0.66f);
+        setRecordButtonReady(false);
         recordVideoButton.setSize(1);
         recordVideoButton.setId(video_record_btn);
         recordVideoButton.setImageResource(ic_radio_button_checked_black_24dp);
@@ -324,13 +325,18 @@ public class MainActivity extends FragmentActivity {
         ViewCompat.setOnApplyWindowInsetsListener(relLayout, (view, windowInsets) -> {
             Insets safe = windowInsets.getInsets(
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            Insets controlInsets = Insets.max(
+                    windowInsets.getInsetsIgnoringVisibility(
+                            WindowInsetsCompat.Type.navigationBars() | WindowInsetsCompat.Type.displayCutout()),
+                    windowInsets.getInsets(WindowInsetsCompat.Type.mandatorySystemGestures()));
             topButtonPanelParams.topMargin = safe.top + dp(16);
             topButtonPanelParams.leftMargin = safe.left + dp(16);
             topButtonPanel.setLayoutParams(topButtonPanelParams);
-            controlPanelParams.leftMargin = safe.left;
-            controlPanelParams.rightMargin = safe.right;
-            controlPanelParams.bottomMargin = safe.bottom + dp(24);
+            controlPanelParams.leftMargin = controlInsets.left;
+            controlPanelParams.rightMargin = controlInsets.right;
+            controlPanelParams.bottomMargin = controlInsets.bottom + dp(24);
             controlPanel.setLayoutParams(controlPanelParams);
+            controlPanel.setVisibility(View.VISIBLE);
             return windowInsets;
         });
 
@@ -403,6 +409,11 @@ public class MainActivity extends FragmentActivity {
         failCapture("Video capture was cancelled.", null);
     }
 
+    private void setRecordButtonReady(boolean ready) {
+        recordVideoButton.setEnabled(ready);
+        recordVideoButton.setAlpha(ready ? 0.66f : 0.33f);
+    }
+
     private void startRecordingVideo() throws IOException, CameraAccessException {
         if (recorder != null || previewSession == null) {
             return;
@@ -412,6 +423,7 @@ public class MainActivity extends FragmentActivity {
             return;
         }
         final CameraDevice camera = cameraDevice;
+        setRecordButtonReady(false);
         closePreviewSession();
         prepareMediaRecorder();
         SurfaceTexture texture = textureView.getSurfaceTexture();
@@ -762,6 +774,7 @@ public class MainActivity extends FragmentActivity {
         cameraGeneration++;
         cameraOpening = false;
         isRecordingVideo = false;
+        setRecordButtonReady(false);
         cameraHandler.removeCallbacks(recordingTick);
         closePreviewSession();
         previewBuilder = null;
@@ -842,6 +855,7 @@ public class MainActivity extends FragmentActivity {
                             previewSession = session;
                             try {
                                 updatePreview();
+                                setRecordButtonReady(true);
                             } catch (CameraAccessException | RuntimeException e) {
                                 failCapture("Could not start the camera preview.", e);
                             }
