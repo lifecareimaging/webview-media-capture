@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <plugin 
-  xmlns="http://www.phonegap.com/ns/plugins/1.0" id="webview-media-capture" version="1.0.0">
+  xmlns="http://www.phonegap.com/ns/plugins/1.0" xmlns:android="http://schemas.android.com/apk/res/android"
+  id="webview-media-capture" version="1.0.0">
   <name>Webview Media Capture</name>
   <engines>
     <engine name="cordova" version=">=3.4.0"/>
@@ -35,7 +36,8 @@
     <resource-file target="res/drawable/ic_stop_black_24dp.xml" src="src/android/res/drawable/ic_stop_black_24dp.xml" />
     
     <config-file target="AndroidManifest.xml" parent="/manifest/application">
-      <activity android:theme="@style/Theme.AppCompat.NoActionBar" android:name="com.lifecare.cordova.mediacapture.MainActivity" android:screenOrientation="portrait"></activity>
+      <activity android:theme="@style/Theme.AppCompat.NoActionBar" android:name="com.lifecare.cordova.mediacapture.MainActivity"
+        android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize" />
 
     </config-file>
     <source-file src="src/android/MediaCapture.java" target-dir="src/com/lifecare/cordova/mediacapture"/>
