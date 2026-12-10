@@ -111,12 +111,19 @@ public class MediaCapture extends CordovaPlugin {
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
 
         if (requestCode == VIDEO_URL) {
+            if (callbackContext == null) {
+                Log.w("MediaCapture", "Video capture returned without a callback.");
+                return;
+            }
             if(resultCode == Activity.RESULT_OK){
                 String result=data.getStringExtra("video_url");
                 callbackContext.success(result);
             }
             if (resultCode == Activity.RESULT_CANCELED) {
-                //Write your code if there's no result
+                String message = data == null ? null : data.getStringExtra(MainActivity.EXTRA_CAPTURE_ERROR);
+                lastException = new IllegalStateException(
+                        message == null ? "Video capture was interrupted. Please try again." : message);
+                callbackContext.error(MediaCaptureError.UNEXPECTED_ERROR);
             }
         }
     }//onActivityResult
